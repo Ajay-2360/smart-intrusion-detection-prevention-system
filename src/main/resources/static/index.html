@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIDS GUARD &mdash; Intrusion Detection &amp; Prevention</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- TOP BAR -->
+    <header class="top-header">
+      <div class="header-left">
+        <button id="mobileMenuBtn" type="button" class="icon-btn mobile-only hidden" onclick="toggleSidebar()" aria-label="Toggle navigation">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="brand-logo">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">SIDS <span>GUARD</span></div>
+          <div id="brandSubtitle" class="brand-subtitle">Smart Intrusion Detection &amp; Prevention</div>
+        </div>
+      </div>
+
+      <!-- ADMIN-ONLY TECHNICAL HEARTBEATS -->
+      <div id="adminHeartbeats" class="system-heartbeats hidden">
+        <div class="heartbeat-pill" title="Backend Service Status">
+          <span class="dot pulse-green"></span>
+          <span class="lbl">API</span>
+          <strong class="val">Online</strong>
+        </div>
+        <div class="heartbeat-pill" title="Python FastAPI ML Engine Status">
+          <span class="dot pulse-blue" id="mlDot"></span>
+          <span class="lbl">ML Engine</span>
+          <strong class="val" id="mlStatusText">Checking...</strong>
+        </div>
+        <div class="heartbeat-pill" title="Active IPS Filter">
+          <span class="dot pulse-green"></span>
+          <span class="lbl">IPS</span>
+          <strong class="val">Active</strong>
+        </div>
+      </div>
+
+      <!-- USER-FRIENDLY PROTECTION PILL -->
+      <div id="userShieldPill" class="system-heartbeats hidden">
+        <div class="heartbeat-pill">
+          <span class="dot pulse-green"></span>
+          <span class="lbl">Protection Shield</span>
+          <strong class="val green-text">Active</strong>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div id="userProfile" class="user-pill hidden">
+          <i class="fa-solid fa-circle-user"></i>
+          <span id="userEmailDisplay">user@sids.local</span>
+          <span id="userRoleBadge" class="badge-role">USER</span>
+        </div>
+        <button id="logoutBtn" class="btn btn-ghost-danger btn-sm hidden" onclick="logout()">
+          <i class="fa-solid fa-right-from-bracket"></i> Sign out
+        </button>
+      </div>
+    </header>
+
+    <!-- AUTH SCREEN -->
+    <main id="authSection" class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-card-header">
+          <div class="auth-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <h2>Welcome to SIDS GUARD</h2>
+          <p>Sign in to scan network traffic or manage the Admin SOC command center.</p>
+        </div>
+
+        <div class="auth-tabs">
+          <button id="tabLoginBtn" class="auth-tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
+          <button id="tabRegisterBtn" class="auth-tab-btn" onclick="switchAuthTab('register')">Create Account</button>
+        </div>
+
+        <div class="quick-login-strip">
+          <span class="quick-label">Quick Access:</span>
+          <button type="button" class="quick-btn" onclick="quickLogin('analyst')">
+            <i class="fa-solid fa-user"></i> User / Analyst
+          </button>
+          <button type="button" class="quick-btn admin-quick" onclick="quickLogin('admin')">
+            <i class="fa-solid fa-user-shield"></i> Admin SOC
+          </button>
+        </div>
+
+        <form id="loginForm" onsubmit="event.preventDefault(); loginUser();">
+          <div class="input-group">
+            <label for="loginEmail">Email Address</label>
+            <input id="loginEmail" type="email" placeholder="analyst@sids.local" required />
+          </div>
+          <div class="input-group">
+            <label for="loginPassword">Password</label>
+            <div class="password-wrapper">
+              <input id="loginPassword" type="password" placeholder="Enter your password" required />
+              <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Show or hide password">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">
+            Sign In to Console <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <form id="registerForm" class="hidden" onsubmit="event.preventDefault(); registerUser();">
+          <div class="input-group">
+            <label for="regName">Full Name</label>
+            <input id="regName" type="text" placeholder="Your full name" required />
+          </div>
+          <div class="input-group">
+            <label for="regEmail">Email Address</label>
+            <input id="regEmail" type="email" placeholder="name@sids.local" required />
+          </div>
+          <div class="input-group">
+            <label for="regPassword">Password</label>
+            <div class="password-wrapper">
+              <input id="regPassword" type="password" placeholder="Create a password" required />
+              <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('regPassword', this)" aria-label="Show or hide password">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-success btn-block">
+            Create Account <i class="fa-solid fa-user-plus"></i>
+          </button>
+        </form>
+
+        <div id="authInlineError" class="auth-inline-error hidden"></div>
+
+        <div class="auth-footer-message">
+          <i class="fa-solid fa-lock"></i> Secured with BCrypt hashing &amp; JWT access control
+        </div>
+      </div>
+    </main>
+
+    <!-- AUTHENTICATED WORKSPACE SHELL -->
+    <div id="appShell" class="app-shell hidden">
+      <!-- SIDEBAR NAVIGATION -->
+      <aside id="sidebarNav" class="sidebar">
+        <!-- ADMIN-ONLY NAVIGATION (EXECUTIVE SOC MANAGEMENT & CONTROL) -->
+        <div id="adminNavGroup" class="nav-group hidden">
+          <div class="nav-group-label">SOC Command Center</div>
+          <button type="button" class="nav-item" data-page="soc-analytics" onclick="switchPage('soc-analytics')">
+            <i class="fa-solid fa-chart-column"></i>
+            <span>SOC Analytics</span>
+          </button>
+          <button type="button" class="nav-item" data-page="soc-alerts" onclick="switchPage('soc-alerts')">
+            <i class="fa-solid fa-bell"></i>
+            <span>Security Alerts</span>
+            <span id="navAlertsBadge" class="nav-badge hidden">0</span>
+          </button>
+          <button type="button" class="nav-item" data-page="soc-firewall" onclick="switchPage('soc-firewall')">
+            <i class="fa-solid fa-ban"></i>
+            <span>IPS Firewall</span>
+            <span id="navBlockedBadge" class="nav-badge badge-muted hidden">0</span>
+          </button>
+          <button type="button" class="nav-item" data-page="soc-users" onclick="switchPage('soc-users')">
+            <i class="fa-solid fa-users-gear"></i>
+            <span>User Control</span>
+          </button>
+        </div>
+
+        <!-- USER-ONLY NAVIGATION (THREAT SCANNING, HISTORY & ACCOUNT) -->
+        <div id="userNavGroup" class="nav-group hidden">
+          <div class="nav-group-label">Security Workspace</div>
+          <button type="button" class="nav-item" data-page="scanner" onclick="switchPage('scanner')">
+            <i class="fa-solid fa-magnifying-glass-chart"></i>
+            <span>Traffic &amp; File Scanner</span>
+          </button>
+          <button type="button" class="nav-item" data-page="history" onclick="switchPage('history')">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>My Scan History</span>
+          </button>
+          <button type="button" class="nav-item" data-page="user-profile" onclick="switchPage('user-profile')">
+            <i class="fa-solid fa-user-lock"></i>
+            <span>Account &amp; Safety</span>
+          </button>
+        </div>
+
+        <div class="sidebar-tip">
+          <div class="sidebar-tip-title"><i class="fa-solid fa-circle-info"></i> Quick Guide</div>
+          <p id="sidebarTipText">Upload any cybersecurity CSV file to scan its columns and identify attacks.</p>
+        </div>
+      </aside>
+
+      <!-- MAIN STAGE -->
+      <main class="main-stage">
+        <!-- ======================================================= -->
+        <!-- USER VIEW 1: TRAFFIC & FILE SCANNER                     -->
+        <!-- ======================================================= -->
+        <section id="page-scanner" class="page-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>Traffic &amp; File Scanner</h1>
+              <p>Upload any cybersecurity traffic CSV file &mdash; SIDS scans every column, detects attacks with AI, and isolates malicious sources.</p>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="runConnectionCheck(true)">
+              <i class="fa-solid fa-shield-check"></i> Check My Connection
+            </button>
+          </div>
+
+          <div id="userThreatBanner" class="threat-alert-banner hidden">
+            <div class="alert-icon-box"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="alert-content">
+              <h4 id="bannerTitle">INTRUSION DETECTED</h4>
+              <p id="bannerDesc">Malicious source has been isolated.</p>
+            </div>
+          </div>
+
+          <!-- Clean User KPI Strip -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">My Connection</div>
+              <div class="kpi-value green-text" id="userClientIp">Protected</div>
+              <div class="kpi-sub">Verified session</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Detected Threat</div>
+              <div class="kpi-value" id="kpiThreat">Standby</div>
+              <div class="kpi-sub" id="kpiEngine">Ready to scan</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Suspicious Flows</div>
+              <div class="kpi-value" id="kpiFlows">0</div>
+              <div class="kpi-sub" id="kpiFlowSub">No scans run yet</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Protection Action</div>
+              <div class="kpi-value" id="kpiAction">Standby</div>
+              <div class="kpi-sub" id="kpiTargetIp">No threats isolated</div>
+            </div>
+          </div>
+
+          <div class="operations-grid">
+            <!-- Left: CSV Upload Card -->
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-cloud-arrow-up"></i> Upload Network / Security CSV</h3>
+              </div>
+
+              <div class="dropzone" id="dropZone" onclick="document.getElementById('csvFile').click()">
+                <input id="csvFile" type="file" accept=".csv" class="hidden-input" onchange="onFileSelected(this)" />
+                <div class="dropzone-inner">
+                  <i class="fa-solid fa-file-csv drop-icon"></i>
+                  <strong id="dropFileName">Drop any cybersecurity CSV file here, or click to browse</strong>
+                  <span id="dropFileMeta" class="drop-hint">Auto-scans columns across CIC-IDS2017, NSL-KDD, UNSW-NB15, Wireshark &amp; custom flow logs (.csv)</span>
+                </div>
+              </div>
+
+              <div class="scan-actions-row">
+                <button id="scanBtn" class="btn btn-primary" style="flex:1;" onclick="scanCsvFile()">
+                  <i class="fa-solid fa-microchip"></i> Scan Columns &amp; Detect Attack
+                </button>
+                <button id="clearFileBtn" type="button" class="btn btn-secondary hidden" onclick="clearSelectedFile()" title="Clear selected file">
+                  Clear
+                </button>
+              </div>
+
+              <div class="supported-formats-box">
+                <div class="supported-formats-title">
+                  <i class="fa-solid fa-table-columns"></i> Automatic Column Scanning &amp; Attack Coverage
+                </div>
+                <p class="supported-formats-desc">
+                  Every uploaded CSV is inspected column-by-column. Even without a <code>Label</code> column, the ML engine evaluates duration, packet counts, byte rates, ports, and flags.
+                </p>
+                <div class="format-badges">
+                  <span class="format-badge">CIC-IDS2017</span>
+                  <span class="format-badge">NSL-KDD</span>
+                  <span class="format-badge">UNSW-NB15</span>
+                  <span class="format-badge">Wireshark CSV</span>
+                  <span class="format-badge">Web / SQLi / XSS Logs</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Clean Result Card -->
+            <div class="card">
+              <div class="card-header-bar">
+                <h3><i class="fa-solid fa-chart-pie"></i> Scan Results</h3>
+                <div class="action-group">
+                  <button class="btn btn-secondary btn-sm" onclick="downloadJsonReport()">
+                    <i class="fa-solid fa-download"></i> Export
+                  </button>
+                  <button id="toggleJsonBtn" class="btn btn-secondary btn-sm" onclick="toggleRawJson()">
+                    <i class="fa-solid fa-code"></i> Raw JSON
+                  </button>
+                </div>
+              </div>
+
+              <div class="assessment-status safe" id="assessBadge">
+                <i class="fa-solid fa-shield-check"></i> <span>READY &mdash; AWAITING CSV SCAN</span>
+              </div>
+
+              <p id="plainSummaryText" class="plain-summary-text">
+                Upload any network or cybersecurity CSV file on the left to inspect its columns and identify attacks.
+              </p>
+
+              <div class="metrics-mini-grid">
+                <div class="metric-tile">
+                  <span class="lbl">Threat Type</span>
+                  <strong id="assessThreat" class="val">&mdash;</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="lbl">Confidence</span>
+                  <strong id="assessConf" class="val text-cyan">&mdash;</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="lbl">Source IP</span>
+                  <strong id="assessIp" class="val text-danger">None</strong>
+                </div>
+                <div class="metric-tile">
+                  <span class="lbl">Protection</span>
+                  <strong id="assessMitigation" class="val text-success">Standby</strong>
+                </div>
+              </div>
+
+              <div id="schemaScanBox" class="schema-scan-box hidden">
+                <div class="schema-header">
+                  <span><i class="fa-solid fa-table-list"></i> Scanned CSV Columns</span>
+                  <div class="schema-meta">
+                    <span id="datasetFormatBadge" class="dataset-badge">CIC-IDS2017</span>
+                    <span id="totalColsText" class="text-cyan">0 columns</span>
+                  </div>
+                </div>
+                <div id="mappedColsGrid" class="mapped-cols-grid"></div>
+                <div id="scannedColsPills" class="scanned-cols-pills"></div>
+              </div>
+
+              <div id="breakdownBox" class="breakdown-box hidden">
+                <div class="breakdown-header">
+                  <span>Flow Breakdown</span>
+                  <span id="breakdownTotalText" class="text-cyan">0 flows</span>
+                </div>
+                <div id="breakdownBar" class="breakdown-bar"></div>
+                <div id="breakdownPills" class="breakdown-pills"></div>
+              </div>
+
+              <div id="jsonTerminalContainer" class="terminal-container hidden">
+                <div class="terminal-bar">
+                  <span class="term-dot red"></span>
+                  <span class="term-dot yellow"></span>
+                  <span class="term-dot green"></span>
+                  <span class="term-title">scan_telemetry.json</span>
+                </div>
+                <pre id="jsonOutput">{
+  "status": "IDLE",
+  "message": "Awaiting network traffic flow analysis..."
+}</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- USER VIEW 2: MY SCAN HISTORY                            -->
+        <!-- ======================================================= -->
+        <section id="page-history" class="page-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>My Scan History</h1>
+              <p>Your previously scanned files, detected attack types, and threat isolation status.</p>
+            </div>
+            <button class="btn btn-secondary" onclick="loadMyAlerts()">
+              <i class="fa-solid fa-arrows-rotate"></i> Refresh
+            </button>
+          </div>
+
+          <div class="card">
+            <div id="analystHistoryList" class="list-stack">
+              <div class="empty-state">No threats detected in your personal scan history yet.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- USER VIEW 4: ACCOUNT & SAFETY                           -->
+        <!-- ======================================================= -->
+        <section id="page-user-profile" class="page-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>Account &amp; Safety</h1>
+              <p>Manage your personal account credentials and review security hygiene checks.</p>
+            </div>
+          </div>
+
+          <div class="user-home-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-id-card"></i> My Profile</h3>
+              </div>
+              <div class="profile-details-list" style="margin-bottom:20px;">
+                <div class="profile-row"><span>Full Name</span><strong id="profFullName">&mdash;</strong></div>
+                <div class="profile-row"><span>Email Address</span><strong id="profEmail">&mdash;</strong></div>
+                <div class="profile-row"><span>Account Type</span><strong id="profRole">ANALYST</strong></div>
+                <div class="profile-row"><span>Account Status</span><strong class="green-text">Active &amp; Verified</strong></div>
+              </div>
+
+              <div class="safety-checklist">
+                <div class="safety-item">
+                  <i class="fa-solid fa-circle-check green-text"></i>
+                  <div>
+                    <strong>Encrypted Session Active</strong>
+                    <span>Protected with BCrypt password hashing &amp; JWT verification.</span>
+                  </div>
+                </div>
+                <div class="safety-item">
+                  <i class="fa-solid fa-circle-check green-text"></i>
+                  <div>
+                    <strong>Automated Threat Isolation</strong>
+                    <span>Hostile IPs identified during scans are blocked automatically.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-key"></i> Change Password</h3>
+              </div>
+              <form onsubmit="event.preventDefault(); changeMyPassword();">
+                <div class="input-group">
+                  <label for="curPasswordInput">Current Password</label>
+                  <input id="curPasswordInput" type="password" placeholder="Enter current password" required />
+                </div>
+                <div class="input-group">
+                  <label for="newPasswordInput">New Password</label>
+                  <input id="newPasswordInput" type="password" placeholder="Minimum 4 characters" required />
+                </div>
+                <button type="submit" class="btn btn-primary">
+                  <i class="fa-solid fa-floppy-disk"></i> Update Password
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- ADMIN VIEW 1: SOC ANALYTICS & OVERVIEW                  -->
+        <!-- ======================================================= -->
+        <section id="page-soc-analytics" class="page-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>SOC Analytics &amp; Threat Intelligence</h1>
+              <p>Organization-wide attack analytics, severity distribution, operator telemetry, and IPS enforcement metrics.</p>
+            </div>
+            <button class="btn btn-primary" onclick="loadAdminAnalytics()">
+              <i class="fa-solid fa-arrows-rotate"></i> Refresh Analytics
+            </button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Threats</div>
+              <div class="kpi-value" id="anTotalAlerts">0</div>
+              <div class="kpi-sub" id="anTotalFlows">0 suspicious flows</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Pending Review</div>
+              <div class="kpi-value text-danger" id="anPendingAlerts">0</div>
+              <div class="kpi-sub" id="anAvgConf">Avg confidence: 0%</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Active IP Bans</div>
+              <div class="kpi-value text-amber" id="anBlockedIps">0</div>
+              <div class="kpi-sub">Enforced by IPS filter</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Registered Users</div>
+              <div class="kpi-value text-cyan" id="anTotalUsers">0</div>
+              <div class="kpi-sub" id="anActiveUsers">0 active accounts</div>
+            </div>
+          </div>
+
+          <div class="analytics-grid">
+            <div class="card">
+              <div class="card-header-bar">
+                <h3><i class="fa-solid fa-chart-bar"></i> Attack Vector Distribution</h3>
+                <span class="muted-meta">By detected attack class</span>
+              </div>
+              <div id="analyticsAttackChart" class="chart-bars-list">
+                <div class="empty-state">No attack data recorded yet.</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header-bar">
+                <h3><i class="fa-solid fa-gauge-high"></i> Severity &amp; Operator Activity</h3>
+                <span class="muted-meta">System-wide breakdown</span>
+              </div>
+              <div id="analyticsSeverityBox" class="severity-summary-grid"></div>
+              <h4 class="sub-section-title">Top Reporting Users</h4>
+              <div id="analyticsOperatorsBox" class="operator-list">
+                <div class="empty-state">No operator activity yet.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:20px;">
+            <div class="card-header-bar">
+              <h3><i class="fa-solid fa-database"></i> Recent Threat Intelligence Log (Users &amp; Detected Sources)</h3>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="switchPage('soc-alerts')">
+                View All Alerts <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+            <div id="analyticsRecentLogsList" class="list-stack">
+              <div class="empty-state">No stored attacks yet.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- ADMIN VIEW 2: SECURITY ALERTS INBOX                     -->
+        <!-- ======================================================= -->
+        <section id="page-soc-alerts" class="page-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>Security Alerts Inbox</h1>
+              <p>Review detected intrusions reported across all users, filter by severity, and acknowledge incidents.</p>
+            </div>
+            <div class="action-group">
+              <label class="auto-refresh-toggle">
+                <input type="checkbox" id="autoRefreshToggle" checked onchange="toggleAutoRefresh()" />
+                <span>Auto-Refresh (5s)</span>
+              </label>
+              <button class="btn btn-secondary" onclick="ackAllAlerts()">
+                <i class="fa-solid fa-check-double"></i> Acknowledge All
+              </button>
+              <button class="btn btn-primary" onclick="loadAdminAlerts(); loadBlockedIps();">
+                <i class="fa-solid fa-arrows-rotate"></i> Refresh
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid admin-kpis">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Incidents</div>
+              <div class="kpi-value" id="adminTotalCount">0</div>
+              <div class="kpi-sub">All logged alerts</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Pending Review</div>
+              <div class="kpi-value text-danger" id="adminPendingCount">0</div>
+              <div class="kpi-sub">Unacknowledged alerts</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Active IP Bans</div>
+              <div class="kpi-value text-amber" id="adminBlockedCount">0</div>
+              <div class="kpi-sub">Enforced by IPS filter</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar-row">
+              <div class="filter-chips">
+                <button type="button" class="filter-chip active" onclick="setAlertFilter('ALL', this)">All</button>
+                <button type="button" class="filter-chip" onclick="setAlertFilter('UNACK', this)">Unacknowledged</button>
+                <button type="button" class="filter-chip" onclick="setAlertFilter('CRITICAL', this)">CRITICAL</button>
+                <button type="button" class="filter-chip" onclick="setAlertFilter('HIGH', this)">HIGH</button>
+              </div>
+              <input type="text" id="alertSearchInput" class="table-search" placeholder="Search attack, file, user, or IP..." onkeyup="filterAlerts()" />
+            </div>
+
+            <div class="list-stack" id="adminAlertsList">
+              <div class="empty-state">Loading incidents...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- ADMIN VIEW 3: IPS FIREWALL BLACKLIST                    -->
+        <!-- ======================================================= -->
+        <section id="page-soc-firewall" class="page-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>IPS Firewall Blacklist</h1>
+              <p>Incoming API requests from listed IPs are rejected with HTTP 403 by <code>IpBlockingFilter</code>.</p>
+            </div>
+            <button class="btn btn-secondary" onclick="loadBlockedIps()">
+              <i class="fa-solid fa-arrows-rotate"></i> Refresh
+            </button>
+          </div>
+
+          <div class="card" style="margin-bottom:20px;">
+            <h3 style="margin-bottom:10px;font-size:15px;">Block an IP Address Manually</h3>
+            <form class="manual-block-form" onsubmit="event.preventDefault(); manualBlockIp();">
+              <input id="manualBlockIpInput" type="text" placeholder="Attacker IP address (e.g. 203.0.113.50)" required />
+              <input id="manualBlockReasonInput" type="text" placeholder="Reason (optional, e.g. Suspicious scan)" />
+              <button type="submit" class="btn btn-danger">
+                <i class="fa-solid fa-ban"></i> Block IP
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header-bar">
+              <h3>Currently Blocked IPs</h3>
+              <span class="muted-meta">Click Lift Ban to restore access</span>
+            </div>
+            <div class="list-stack" id="adminBlockedList">
+              <div class="empty-state">No active IP blocks.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- ADMIN VIEW 4: USER & ACCESS CONTROL                     -->
+        <!-- ======================================================= -->
+        <section id="page-soc-users" class="page-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>User &amp; Access Control</h1>
+              <p>Manage registered accounts, promote or demote roles, and suspend or remove users.</p>
+            </div>
+            <button class="btn btn-primary" onclick="loadAdminUsers()">
+              <i class="fa-solid fa-arrows-rotate"></i> Refresh Users
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-header-bar">
+              <h3><i class="fa-solid fa-users"></i> Registered Accounts</h3>
+              <span id="adminUsersSummary" class="muted-meta">0 users</span>
+            </div>
+            <div class="list-stack" id="adminUsersList">
+              <div class="empty-state">Loading registered users...</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

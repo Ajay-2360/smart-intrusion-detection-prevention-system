@@ -1,0 +1,6 @@
+﻿ Source IP, Destination Port, Flow Duration, Total Fwd Packets, Total Backward Packets, Total Length of Fwd Packets, Total Length of Bwd Packets, SYN Flag Count, Label
+185.220.101.5,80,85200,920,40,72000,4800,1,DDoS
+192.168.1.25,443,2400,12,8,1450,2200,0,BENIGN
+45.33.32.156,22,1200,4,0,48,0,1,PortScan
+103.251.167.20,22,13500,70,25,8900,3200,0,SSH-Patator
+192.168.1.30,443,3100,14,10,1800,2600,0,BENIGN

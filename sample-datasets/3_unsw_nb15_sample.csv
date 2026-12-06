@@ -1,0 +1,6 @@
+﻿src_ip,dur,proto,service,spkts,dpkts,sbytes,dbytes,attack_cat
+45.33.32.156,0.02,tcp,-,2,0,96,0,Reconnaissance
+198.51.100.44,0.15,tcp,http,850,40,65000,1200,DoS
+192.168.1.15,1.25,tcp,http,10,8,1200,4500,Normal
+203.0.113.77,0.45,tcp,ftp,42,18,5400,2100,Exploits
+192.168.1.18,0.85,udp,dns,2,2,140,220,Normal

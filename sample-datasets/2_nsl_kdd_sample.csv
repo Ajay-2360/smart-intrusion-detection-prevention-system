@@ -1,0 +1,6 @@
+﻿duration,protocol_type,service,flag,src_bytes,dst_bytes,count,srv_count,serror_rate,label
+0,tcp,private,S0,0,0,123,6,1.0,neptune
+0,tcp,http,SF,215,45076,1,1,0.0,normal
+2,tcp,ftp,SF,1240,340,45,45,0.0,guess_passwd
+0,icmp,eco_i,SF,1032,0,511,511,0.0,smurf
+1,tcp,http,SF,312,1850,4,4,0.0,normal

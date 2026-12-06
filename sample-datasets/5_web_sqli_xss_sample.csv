@@ -1,0 +1,6 @@
+﻿client_ip,method,uri,payload,status_code
+203.0.113.99,GET,/login,username=admin UNION SELECT 1 OR 1=1,500
+198.51.100.12,POST,/comment,<script>alert('XSS')</script>,403
+10.0.0.9,GET,/dashboard,normal_request,200
+185.220.101.40,GET,/download,cmd.exe /c whoami,403
+10.0.0.15,GET,/profile,ok,200

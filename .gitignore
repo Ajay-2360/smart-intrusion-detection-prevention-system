@@ -1,0 +1,25 @@
+# Python virtual environment & cache
+python-ml/.venv/
+python-ml/__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# Large ML binary & datasets (re-generated via train_model.py / download links in README)
+python-ml/model/*.pkl
+real-datasets/*.csv
+
+# Maven / Java build artifacts & IDE metadata
+target/
+.mvn/wrapper/maven-wrapper.jar
+*.class
+*.log
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+
+# OS & temporary files
+.DS_Store
+Thumbs.db

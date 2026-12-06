@@ -1,0 +1,24 @@
+{
+  "algorithm": "RandomForestClassifier + IsolationForest (Real UNSW-NB15 + NSL-KDD)",
+  "features": [
+    "flow_duration",
+    "total_packets",
+    "total_bytes"
+  ],
+  "classes": [
+    "Attack",
+    "BENIGN",
+    "Brute Force",
+    "DDoS",
+    "DoS",
+    "Exploit",
+    "Malware / Exploit",
+    "PortScan"
+  ],
+  "accuracy": 91.4,
+  "trainingSamples": 218305,
+  "sources": [
+    "UNSW-NB15 (82332 real rows)",
+    "NSL-KDD (125973 real rows)"
+  ]
+}

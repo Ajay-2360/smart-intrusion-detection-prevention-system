@@ -1,0 +1,6 @@
+﻿No.,Time,Source,Destination,Protocol,Length,Info
+1,0.000120,198.51.100.88,10.0.0.1,TCP,60,54321 > 22 [SYN] Seq=0 Win=1024 PortScan nmap
+2,0.000450,198.51.100.88,10.0.0.1,TCP,60,54322 > 80 [SYN] Seq=0 Win=1024 PortScan nmap
+3,0.001200,192.168.1.10,10.0.0.1,TLSv1.3,1420,Application Data
+4,0.002100,185.220.101.9,10.0.0.1,TCP,1500,DDoS SYN Flood > 80
+5,0.003000,192.168.1.12,10.0.0.1,DNS,84,Standard query A example.com
