@@ -7,7 +7,7 @@
 [![MySQL](https://img.shields.io/badge/Database-MySQL%208-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![ML Accuracy](https://img.shields.io/badge/Real%20Dataset%20Accuracy-91%25-brightgreen)](#machine-learning-benchmarks)
 
-**SIDS GUARD** is a full-stack cybersecurity Intrusion Detection & Autonomous Prevention System built as an **MCA Semester-I In-Sem Capstone Project** at **TIMSCDR (University of Mumbai)**. It inspects network traffic CSV datasets across multiple benchmark schemas (`CIC-IDS2017`, `UNSW-NB15`, `NSL-KDD`, Wireshark CSV, and unlabeled flow logs), detects cyber attacks using a vectorized Hybrid ML engine (`RandomForestClassifier` + `IsolationForest`), and isolates malicious source IPs in real time through an active Spring Security IPS firewall (`IpBlockingFilter`).
+**SIDS GUARD** is a personal full-stack cybersecurity Intrusion Detection & Autonomous Prevention System engineered with Java 23, Spring Boot 4, MySQL, and Python FastAPI ML. It inspects network traffic CSV datasets across multiple benchmark schemas (`CIC-IDS2017`, `UNSW-NB15`, `NSL-KDD`, Wireshark CSV, and unlabeled flow logs), detects cyber attacks using a vectorized Hybrid ML engine (`RandomForestClassifier` + `IsolationForest`), and isolates malicious source IPs in real time through an active Spring Security IPS firewall (`IpBlockingFilter`).
 
 ---
 
