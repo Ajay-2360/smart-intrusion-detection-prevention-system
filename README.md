@@ -103,5 +103,4 @@ Runs `BackendSpringApplicationTests` and `SidsSecurityAndDetectionTests` (`7/7` 
 
 ## Team & Guidance
 - **Ajay Chauhan** (Roll No. 29) — [@Ajay-2360](https://github.com/Ajay-2360)
-- **Mithilesh Chaurasiya** (Roll No. 37)
 - **Faculty Mentor:** Prof. Padma Mishra — *TIMSCDR, University of Mumbai (MCA Sem-I)*
