@@ -99,8 +99,3 @@ Runs `BackendSpringApplicationTests` and `SidsSecurityAndDetectionTests` (`7/7` 
 - **NSL-KDD:** https://www.unb.ca/cic/datasets/nsl.html
 - **CIC-IDS2017:** https://www.unb.ca/cic/datasets/ids-2017.html
 
----
-
-## Team & Guidance
-- **Ajay Chauhan** (Roll No. 29) — [@Ajay-2360](https://github.com/Ajay-2360)
-- **Faculty Mentor:** Prof. Padma Mishra — *TIMSCDR, University of Mumbai (MCA Sem-I)*
