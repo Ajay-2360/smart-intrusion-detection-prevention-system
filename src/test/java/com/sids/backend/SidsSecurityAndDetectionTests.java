@@ -221,4 +221,29 @@ class SidsSecurityAndDetectionTests {
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    void labeledBenignFlowsAreNotFalselyFlaggedByFallbackHeuristics() throws Exception {
+        String analystToken = jwtService.generateToken("analyst@sids.local", "ANALYST");
+
+        // Benign rows with tiny packets (would look like PortScan) and huge bytes/packets (would look like DDoS)
+        // alongside one FTP-Patator Brute Force row
+        String csvContent = "Destination Port,Flow Duration,Total Fwd Packets,Total Length of Fwd Packets,Label\n" +
+                "53,200,2,80,BENIGN\n" +
+                "443,120000,900,80000,BENIGN\n" +
+                "21,14000,72,9500,FTP-Patator\n";
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "tuesday_bruteforce_only.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8));
+
+        mockMvc.perform(multipart("/api/detect/scan")
+                        .file(file)
+                        .header("Authorization", "Bearer " + analystToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attackType").value("Brute Force"))
+                .andExpect(jsonPath("$.suspiciousPackets").value(1))
+                .andExpect(jsonPath("$.attackBreakdown['Brute Force']").value(1))
+                .andExpect(jsonPath("$.attackBreakdown.PortScan").doesNotExist())
+                .andExpect(jsonPath("$.attackBreakdown.DDoS").doesNotExist())
+                .andExpect(jsonPath("$.attackBreakdown.DoS").doesNotExist());
+    }
 }

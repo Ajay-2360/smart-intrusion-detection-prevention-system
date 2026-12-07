@@ -108,6 +108,7 @@ public class CsvAttackDetectorService {
         Map<String, Integer> ipCounts = new LinkedHashMap<>();
 
         List<String> scannedColumns = new ArrayList<>();
+        int totalColumnCount = 0;
         Map<String, String> mappedColumns = new LinkedHashMap<>();
         String datasetFormat = "Generic Cybersecurity Flow CSV";
 
@@ -125,6 +126,7 @@ public class CsvAttackDetectorService {
                 if (isHeader) {
                     isHeader = false;
                     String[] headers = line.split(",");
+                    totalColumnCount = headers.length;
                     Set<String> lowerSet = new HashSet<>();
                     for (int i = 0; i < headers.length; i++) {
                         String cleanCol = headers[i].replace("\"", "").trim();
@@ -214,7 +216,7 @@ public class CsvAttackDetectorService {
         result.put("detectedSourceIp", topIp);
         result.put("attackerIps", new ArrayList<>(ipCounts.keySet()));
         result.put("datasetFormat", datasetFormat);
-        result.put("totalColumns", scannedColumns.size());
+        result.put("totalColumns", totalColumnCount > 0 ? totalColumnCount : scannedColumns.size());
         result.put("scannedColumns", scannedColumns);
         result.put("mappedColumns", mappedColumns);
         result.put("featureMappingMode", mappedColumns.isEmpty() ? "TEXT_ONLY" : "HEADER_MAPPED");
@@ -251,8 +253,13 @@ public class CsvAttackDetectorService {
         String[] cols = line.split(",");
         if (labelColIdx >= 0 && labelColIdx < cols.length) {
             String rawLabel = cols[labelColIdx].replace("\"", "").trim();
-            if (!BENIGN_VALUES.contains(rawLabel.toLowerCase())) {
-                return normalizeKeyword(rawLabel.toLowerCase(), rawLabel);
+            String lowerLabel = rawLabel.toLowerCase();
+            if (!lowerLabel.isEmpty()) {
+                // Trust explicit dataset ground-truth labels so BENIGN rows don't fall through to unlabeled heuristics
+                if (BENIGN_VALUES.contains(lowerLabel)) {
+                    return null;
+                }
+                return normalizeKeyword(lowerLabel, rawLabel);
             }
         }
 

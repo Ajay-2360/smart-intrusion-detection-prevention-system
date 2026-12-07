@@ -155,7 +155,7 @@ function showToast(title, message, type = "info") {
   const container = document.getElementById("toastContainer");
   const toast = document.createElement("div");
   toast.className = `toast toast-${type}`;
-  toast.innerHTML = `<strong>${escapeHtml(title)}</strong><div style="font-size:12px;margin-top:3px;color:#cbd5e1;">${escapeHtml(message)}</div>`;
+  toast.innerHTML = `<strong>${escapeHtml(title)}</strong><div style="font-size:12px;margin-top:3px;color:var(--text-muted);">${escapeHtml(message)}</div>`;
   container.appendChild(toast);
   setTimeout(() => {
     toast.remove();
@@ -171,14 +171,14 @@ async function checkPythonMlHeartbeat() {
     if (res.ok) {
       dot.className = "dot pulse-blue";
       txt.textContent = "Online (8000)";
-      txt.style.color = "#38bdf8";
+      txt.style.color = "var(--cyan)";
     } else {
       throw new Error();
     }
   } catch (e) {
     dot.className = "dot pulse-red";
     txt.textContent = "Offline";
-    txt.style.color = "#f43f5e";
+    txt.style.color = "var(--rose)";
   }
 }
 
@@ -510,10 +510,10 @@ function renderScannedSchema(data) {
 
 function getBreakdownColor(label) {
   const upper = label.toUpperCase();
-  if (upper === "BENIGN") return "#10b981";
-  if (upper.includes("DOS") || upper.includes("UNKNOWN") || upper.includes("ZERO-DAY") || upper.includes("SQL") || upper.includes("RANSOMWARE") || upper.includes("EXPLOIT")) return "#f43f5e";
-  if (upper.includes("PORTSCAN") || upper.includes("BRUTE")) return "#f59e0b";
-  return "#38bdf8";
+  if (upper === "BENIGN") return "#059669";
+  if (upper.includes("DOS") || upper.includes("UNKNOWN") || upper.includes("ZERO-DAY") || upper.includes("SQL") || upper.includes("RANSOMWARE") || upper.includes("EXPLOIT")) return "#e11d48";
+  if (upper.includes("PORTSCAN") || upper.includes("BRUTE")) return "#d97706";
+  return "#0284c7";
 }
 
 function renderAttackBreakdown(data) {
@@ -646,7 +646,7 @@ async function loadMyAlerts() {
           </div>
           <div style="font-size:12px;color:var(--text-muted);">File: ${escapeHtml(a.fileName)} &bull; Suspicious Flows: ${a.matchedRecords} &bull; Confidence: ${a.confidence}%</div>
         </div>
-        <span class="badge-role" style="background:${a.acknowledged ? 'var(--emerald)' : 'rgba(56,189,248,0.22)'};color:${a.acknowledged ? '#04101c' : 'var(--cyan)'};">
+        <span class="badge-role" style="background:${a.acknowledged ? 'var(--emerald-bg)' : 'var(--rose-bg)'};color:${a.acknowledged ? 'var(--emerald)' : 'var(--rose)'};border:1px solid ${a.acknowledged ? 'rgba(5,150,105,0.3)' : 'rgba(225,29,72,0.3)'};">
           ${a.acknowledged ? 'RESOLVED' : 'BLOCKED'}
         </span>
       </div>
@@ -721,7 +721,7 @@ function renderAnalyticsRecentLogs(alerts) {
         <div style="font-size:13px;color:var(--text-main);margin-bottom:3px;">${escapeHtml(a.message)}</div>
         <div style="font-size:11.5px;color:var(--text-dim);">User / Guard: <strong>${escapeHtml(a.detectedByEmail)}</strong> &bull; Source/File: ${escapeHtml(a.fileName)} &bull; Flows: ${a.matchedRecords}</div>
       </div>
-      <span class="badge-role" style="background:${a.acknowledged ? '#334155' : 'var(--rose-bg)'};color:${a.acknowledged ? '#cbd5e1' : 'var(--rose)'};">
+      <span class="badge-role" style="background:${a.acknowledged ? 'var(--emerald-bg)' : 'var(--rose-bg)'};color:${a.acknowledged ? 'var(--emerald)' : 'var(--rose)'};border:1px solid ${a.acknowledged ? 'rgba(5,150,105,0.3)' : 'rgba(225,29,72,0.3)'};">
         ${escapeHtml(a.preventionStatus || (a.acknowledged ? 'ACKNOWLEDGED' : 'STORED'))}
       </span>
     </div>
@@ -777,7 +777,7 @@ function renderAnalyticsSeverityAndOperators(severityMap, operatorMap) {
   opBox.innerHTML = ops.map(([email, count]) => `
     <div class="operator-row">
       <span><i class="fa-solid fa-user-check"></i> ${escapeHtml(email)}</span>
-      <span class="badge-role" style="background:rgba(56,189,248,0.18);color:var(--cyan);">${count} alert(s)</span>
+      <span class="badge-role" style="background:var(--accent-soft);color:var(--cyan);border:1px solid var(--accent-border);">${count} alert(s)</span>
     </div>
   `).join("");
 }
@@ -837,7 +837,7 @@ function renderAlerts(alerts) {
       </div>
       <div>
         ${a.acknowledged 
-          ? `<span class="badge-role" style="background:#334155;color:#cbd5e1;">ACKNOWLEDGED</span>` 
+          ? `<span class="badge-role" style="background:var(--emerald-bg);color:var(--emerald);border:1px solid rgba(5,150,105,0.3);">ACKNOWLEDGED</span>` 
           : `<button class="btn btn-danger btn-sm" onclick="ackAlert(${a.id})"><i class="fa-solid fa-check"></i> Acknowledge</button>`
         }
       </div>
@@ -1136,3 +1136,31 @@ async function deleteUserAccount(userId, email) {
     showToast("Error", e.message, "danger");
   }
 }
+
+// =========================================================
+// DYNAMIC LIGHT / DARK THEME CONTROLLER (LIGHT DEFAULT)
+// =========================================================
+function applyTheme(theme) {
+  const mode = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", mode);
+  localStorage.setItem("sids_theme", mode);
+
+  const icon = document.getElementById("themeToggleIcon");
+  const label = document.getElementById("themeToggleLabel");
+  if (icon) {
+    icon.className = mode === "dark" ? "fa-solid fa-sun" : "fa-solid fa-moon";
+  }
+  if (label) {
+    label.textContent = mode === "dark" ? "Light Mode" : "Dark Mode";
+  }
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute("data-theme") || "light";
+  applyTheme(current === "dark" ? "light" : "dark");
+}
+
+(function initTheme() {
+  const saved = localStorage.getItem("sids_theme") || "light";
+  applyTheme(saved);
+})();
